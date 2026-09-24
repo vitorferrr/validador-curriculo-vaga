@@ -1,0 +1,9 @@
+google-genai     # SDK oficial do Gemini
+python-dotenv    # carrega variáveis do arquivo .env
+pypdf            # ler texto direto de PDF
+pytesseract      # OCR
+pillow           # manipulação de imagem (usada pelo pytesseract)
+pdf2image        # converter página de PDF em imagem, para OCR/visão
+numpy            # cálculo de similaridade
+pytest           # testes unitários
+langgraph        
