@@ -1,0 +1,17 @@
+name: validador-curriculo-vaga
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pytest
+  - numpy
+  - pillow
+  - tesseract
+  - pip:
+      - google-genai
+      - python-dotenv
+      - pypdf
+      - pytesseract
+      - pdf2image
+      - langgraph
