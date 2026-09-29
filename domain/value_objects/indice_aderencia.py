@@ -1,5 +1,8 @@
 class IndiceAderencia:
-    """Value Object referente ao indice de aderência no domínio [0-100]"""
+    """Value Object referente ao indice de aderência no domínio [0-100]
+    
+    Atributtes:
+        valor: O indice de aderência varia entre 0 e 100. """
 
     def __init__(self, valor: float):
         if not 0 <= valor <= 100:
