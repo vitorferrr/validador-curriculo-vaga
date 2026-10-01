@@ -8,7 +8,7 @@ class LeitorVazioStub:
 class LeitorComTextoStub:
     """Vai simulhar quando encontrar o texto"""
     def ler(self, caminho_pdf: str) -> str:
-        return "O texto foi encontrado com sucesso!"
+        return "texto extraído com sucesso"
 
 def test_usa_texto_direto_quando_disponivel():
     leitor = LeitorDeCurriculoFallback(LeitorComTextoStub(), LeitorVazioStub())
