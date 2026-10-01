@@ -8,6 +8,7 @@ dependencies:
   - numpy
   - pillow
   - tesseract
+  - poppler
   - pip:
       - google-genai
       - python-dotenv
