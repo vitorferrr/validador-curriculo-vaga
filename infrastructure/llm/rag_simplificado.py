@@ -1,4 +1,4 @@
-from sandbox.embeddings_similaridade import cosseno
+from infrastructure.utils.funcao_cosseno import cosseno
 
 def recuperar_pareceres_similares(embedding_novo: list[float], pareceres_com_embedding: list[dict], top_k: int = 3) -> list[dict]:
     """Ordena os pareceres históricos pela similaridade com o caso atual.
