@@ -1,4 +1,4 @@
-"""Sandbox exploratório: Human-in-the-Loop com LangGraph.
+"""Exploratory sandbox: Human-in-the-Loop with LangGraph.
 """
 from typing import TypedDict, Literal
 from langgraph.graph import StateGraph, START, END
@@ -6,45 +6,45 @@ from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import InMemorySaver
 
 class EstadoTriagem(TypedDict):
-    """Estado compartilhado entre os nós do grafo."""
+    """State shared between the graph nodes."""
 
     caso: str
     parecer_sugerido: str
     decisao_humana: str
 
 def gerar_parecer(state: EstadoTriagem) -> dict:
-    """Gera um parecer mockado (a chamada real ao LLM entra aqui no sistema real).
+    """Generates a mocked assessment (the real LLM call goes here in the real system).
     
     Args:
-        state: Estado atual do grafo.
+        state: Current state of the graph.
         
     Returns:
-        Atualização do estado com o parecer sugerido.
+        State update with the suggested assessment.
     """
     
     return {"parecer_sugerido": f"Sugestão: apto (índice 82%) para o caso '{state['caso']}'"}
 
 def aguardar_homologacao(state: EstadoTriagem) -> dict:
-    """Pausa o grafo e aguarda a decisão de um recrutador humano.
+    """Pauses the graph and waits for the decision of a human recruiter.
     
     Args:
-        state: Estado atual do grafo, com o parecer sugerido.
+        state: Current state of the graph, with the suggested assessment.
         
     Returns:
-        Atualização do estado com a decisão recebida.
+        State update with the received decision.
     """
 
     decisao = interrupt({"parecer_sugerido": state["parecer_sugerido"]})
     return{"decisao_humana": decisao}
 
 def processar_aprovacao(state: EstadoTriagem) -> dict:
-    """Da o prosseguimento no processo após a homologação positiva.
+    """Proceeds with the process after a positive approval.
     
     Args:
-        state: Estado atual do grafo.
+        state: Current state of the graph.
         
     Returns:
-        Dicionário vazio: este nó não altera o estado.
+        Empty dictionary: this node does not change the state.
     """
 
     
@@ -52,28 +52,29 @@ def processar_aprovacao(state: EstadoTriagem) -> dict:
     return{}
 
 def processar_rejeicao(state: EstadoTriagem) -> dict:
-    """Da o prosseguimento no processo após a homologação negativa.
+    """Proceeds with the process after a negative approval.
     
     Args:
-        state: Estado atual do grafo.
+        state: Current state of the graph.
             
     Returns:
-        Dicionário vazio: este nó não altera o estado.
+        Empty dictionary: this node does not change the state.
     """
     
     print(f"--> [Negado] - Processando a rejeição do caso: {state['caso']}")
     return{}
 
 def rotear_decisao(state: EstadoTriagem) -> Literal["processar_aprovacao", "processar_rejeicao"]:
-    """Escolhe o próximo nó conforme a decisão do recrutador.
+    """Chooses the next node according to the recruiter's decision.
+
     Args:
-        state: Estado do grafo, com a decisão humana já preenchida.
+        state: Graph state, with the human decision already filled in.
 
     Returns:
-        O nome do nó que deve rodar em seguida.
+        The name of the node that should run next.
 
     Raises:
-        ValueError: Se a decisão não for "homologado" nem "rejeitado".
+        ValueError: If the decision is neither "homologado" nor "rejeitado".
     """
     
     decisao = state["decisao_humana"]
@@ -100,21 +101,21 @@ grafo.add_edge("processar_aprovacao", END)
 grafo.add_edge("processar_rejeicao", END)
 
 def executar_caso(app, thread_id: str, decisao: str) -> None:
-    """Roda um caso até a pausa e retoma com a decisão informada.
+    """Runs a case until the pause and resumes with the given decision.
 
     Args:
-        app: Grafo compilado.
-        thread_id: Identificador da execução no checkpointer.
-        decisao: "homologado" ou "rejeitado".
+        app: Compiled graph.
+        thread_id: Execution identifier in the checkpointer.
+        decisao: "homologado" or "rejeitado".
     """
     config = {"configurable": {"thread_id": thread_id}}
 
 
-    # 1ª chamada: roda até o interrupt() e pausa
+    # 1st call: runs until interrupt() and pauses
     resultado = app.invoke({"caso": "Dev backend Python"}, config=config)
     print("Parou em:", resultado["__interrupt__"])
 
-    # 2ª chamada: retoma com a decisão do recrutador
+    # 2nd call: resumes with the recruiter's decision
     final = app.invoke(Command(resume=decisao), config=config)
     print("Estado final:", final)
 
