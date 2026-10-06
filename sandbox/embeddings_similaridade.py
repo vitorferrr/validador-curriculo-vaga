@@ -4,21 +4,9 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
+from infrastructure.utils.funcao_cosseno import cosseno
+
 load_dotenv()
-
-def cosseno(v1: list[float], v2: list[float]) -> float:
-    """Calcula a similaridade de cosseno entre dois vetores de embedding.
-
-    Args:
-        v1: Primeiro vetor de embedding;
-        v2: Segundo vetor de embedding.
-
-    Returns:
-        Valor entre -1 e 1 (quanto mais perto de 1, mais parecido o significado..
-    """
-    v1, v2 = np.array(v1), np.array(v2)
-    return float(np.dot(v1, v2) / (np.linalg.norm(v1) * np.linalg.norm(v2)))
-
 
 def comparar_textos_exemplo() -> None:
     """Faz a comparação de dois textos de exemplo usando so embeddings reais do Gemini.
