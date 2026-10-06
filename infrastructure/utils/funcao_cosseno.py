@@ -8,7 +8,7 @@ def cosseno(v1: list[float], v2: list[float]) -> float:
         v2: Segundo vetor de embedding.
 
     Returns:
-        Valor entre -1 e 1 (quanto mais perto de 1, mais parecido o significado..
+        Valor entre -1 e 1 (quanto mais perto de 1, mais parecido o significado.
     """
     v1, v2 = np.array(v1), np.array(v2)
     norma = np.linalg.norm(v1) * np.linalg.norm(v2)
