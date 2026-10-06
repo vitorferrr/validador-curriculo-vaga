@@ -1,4 +1,5 @@
 from infrastructure.llm.rag_simplificado import recuperar_pareceres_similares, montar_prompt_com_contexto
+import pytest
 
 def test_recuperar_pareceres_similares_ordena_pelo_mais_proximo():
     pareceres = [
@@ -14,6 +15,9 @@ def test_recuperar_pareceres_similares_com_embedding_zerado():
         {"texto": "zerado", "embedding": [0, 0]},
         {"texto": "caso A", "embedding": [1, 0]},
     ]
+    with pytest.raises(ValueError):
+        recuperar_pareceres_similares([0, 0], pareceres, top_k=2)
+    
     resultado = recuperar_pareceres_similares([1, 0], pareceres, top_k=2)
     assert [p["texto"] for p in resultado] == ["caso A", "zerado"]
 

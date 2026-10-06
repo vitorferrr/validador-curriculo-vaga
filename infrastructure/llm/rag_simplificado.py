@@ -1,7 +1,7 @@
 from infrastructure.utils.funcao_cosseno import cosseno
 
 def recuperar_pareceres_similares(embedding_novo: list[float], pareceres_com_embedding: list[dict], top_k: int = 3) -> list[dict]:
-    """Ordena os pareceres históricos pela similaridade com o caso atual.
+    """Ordena os parecer es históricos pela similaridade com o caso atual.
 
     Args:
         embedding_novo: Embedding do caso atual.
@@ -10,11 +10,17 @@ def recuperar_pareceres_similares(embedding_novo: list[float], pareceres_com_emb
 
     Returns:
         Os top_k pareceres mais similares, do mais pro menos parecido."""
+
+    if not any(embedding_novo):
+        raise ValueError(
+            "O embedding do caso atual está zerado, favor analisar o texto inserido!"
+        )
     
     ranqueados = sorted(
         pareceres_com_embedding,
         key=lambda p: cosseno(embedding_novo, p["embedding"]),
-        reverse=True, #ordem decrescente para ser do maior valor de similaridade pro menor, se n entregaria errado
+        reverse=True,
+        #ordem decrescente para ser do maior valor de similaridade para o menor
     )
     return ranqueados[:top_k]
 
