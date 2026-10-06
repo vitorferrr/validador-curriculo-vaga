@@ -12,8 +12,9 @@ Sistema que lê um currículo em PDF e a descrição de uma vaga, mede o quanto 
 | 25/09 | Entidades, invariantes e similaridade de cosseno com embeddings | Concluído |
 | 28/09 | Leitura de currículo (PDF com texto e OCR) com fallback automático | Concluído |
 | 29/09 | Repositório de pareceres e RAG simplificado | Concluído |
-| 30/09 | Sandbox de Human-in-the-Loop com LangGraph | Em andamento |
-| 01/10 a 05/10 | Homologação, leitor multimodal e consolidação | Planejado |
+| 30/09 | Sandbox de Human-in-the-Loop com LangGraph | Concluído |
+| 01/10 | HITL no Núcleo da Aplicação | Em andamento |
+| 02/10 a 05/10 | Homologação, leitor multimodal e consolidação | Planejado |
 
 ## Como funciona
 
