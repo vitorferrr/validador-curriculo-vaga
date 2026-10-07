@@ -15,8 +15,16 @@ class ParecerDeTriagem:
         self.id = id
         self.indice = indice
         self.sugestao_ia = sugestao
-        self.status = "pendente"
-        self.info_triagem = []
+        self._status = "pendente"
+        self._info_triagem = []
+
+    @property
+    def status(self):
+        return self._status
+
+    @property
+    def info_triagem(self):
+        return list(self._info_triagem)
 
     def homologar(self, decisao: str, recrutador: str, timestamp: datetime = None) -> None:
         """Approves the assessment - the only allowed way to leave 'pendente'.
@@ -29,13 +37,13 @@ class ParecerDeTriagem:
         Raises:
             ValueError: If the assessment is no longer "pendente", or if the decision is invalid.
         """
-        if self.status != "pendente":
-            raise ValueError(f"Parecer já está '{self.status}', não pode ser homologado de novo")
+        if self._status != "pendente":
+            raise ValueError(f"Parecer já está '{self._status}', não pode ser homologado de novo")
         if decisao not in ("homologado", "rejeitado"):
             raise ValueError(f"Decisão inválida: {decisao}")
 
-        self.status = decisao
-        self.info_triagem.append({
+        self._status = decisao
+        self._info_triagem.append({
             "sugestao_ia": self.sugestao_ia,
             "decisao": decisao,
             "recrutador": recrutador,
