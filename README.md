@@ -13,8 +13,8 @@ Sistema que lê um currículo em PDF e a descrição de uma vaga, mede o quanto 
 | 28/09 | Leitura de currículo (PDF com texto e OCR) com fallback automático | Concluído |
 | 29/09 | Repositório de pareceres e RAG simplificado | Concluído |
 | 30/09 | Sandbox de Human-in-the-Loop com LangGraph | Concluído |
-| 01/10 | HITL no Núcleo da Aplicação | Em andamento |
-| 02/10 a 05/10 | Homologação, leitor multimodal e consolidação | Planejado |
+| 01/10 | Implementação HITL no núcleo da aplicação | Concluído |
+| 02/10 | OCR e Visão Computacional | Em andamento |
 
 ## Como funciona
 
@@ -67,7 +67,8 @@ Escreve-se de dentro pra fora porque o domínio e os casos de uso não podem dep
 validador-curriculo-vaga/
 ├── domain/
 │   ├── entities/
-│   │   └── curriculo.py
+│   │   ├── curriculo.py
+│   │   └── parecer_de_triagem.py
 │   └── value_objects/
 │       └── indice_aderencia.py
 ├── application/
@@ -77,7 +78,8 @@ validador-curriculo-vaga/
 │   │   └── parecer_repository.py
 │   └── use_cases/
 │       ├── extrair_requisitos_da_vaga.py
-│       └── analisar_compatibilidade.py
+│       ├── analisar_compatibilidade.py
+│       └── homologar_parecer.py
 ├── infrastructure/
 │   ├── llm/
 │   │   ├── extrator_llm.py
@@ -86,15 +88,17 @@ validador-curriculo-vaga/
 │   │   ├── leitor_pdf.py
 │   │   ├── leitor_ocr.py
 │   │   └── leitor_com_fallback.py
-│   └── repositories/
-│       └── parecer_repository_em_memoria.py
+│   ├── repositories/
+│   │   └── parecer_repository_em_memoria.py
+│   └── utils/
+│       └── funcao_cosseno.py
 ├── interface/
 │   └── cli.py
 ├── sandbox/                 # scripts exploratórios e de verificação manual
 │   ├── primeira_chamada_llm.py
 │   ├── embeddings_similaridade.py
-│   ├── teste_pdf_curriculo.py
-│   └── comparativo_rag.py
+│   ├── comparativo_rag.py
+│   └── langgraph_hitl.py
 ├── tests/                   # testes automatizados (TDD)
 ├── docs/
 │   └── modelo-dominio.md    # glossário do domínio
@@ -170,8 +174,8 @@ A saída é um JSON com os requisitos e o nível da vaga.
 | --- | --- |
 | `python -m sandbox.primeira_chamada_llm` | Faz uma chamada simples ao Gemini e mostra a resposta e os tokens usados |
 | `python -m sandbox.embeddings_similaridade` | Calcula a similaridade entre dois textos usando embeddings reais |
-| `python -m sandbox.teste_pdf_curriculo` | Lê um PDF com texto e um PDF escaneado pelo fallback |
 | `python -m sandbox.comparativo_rag` | Gera a mesma justificativa com e sem contexto recuperado (RAG) |
+| `python -m sandbox.langgraph_hitl` | Executa o fluxo de Human-in-the-Loop com LangGraph: pausa no `interrupt()` e retoma com a decisão do recrutador |
 
 Use sempre `python -m pasta.arquivo` (sem o `.py`). Rodando `python sandbox/arquivo.py`, o Python não enxerga a raiz do projeto e os imports de `infrastructure/` e `application/` falham.
 
@@ -181,17 +185,20 @@ Use sempre `python -m pasta.arquivo` (sem o `.py`). Rodando `python sandbox/arqu
 | --- | --- | --- |
 | `domain/value_objects/indice_aderencia.py` | Domínio | Value Object imutável; recusa valores fora de 0 a 100 já no construtor |
 | `domain/entities/curriculo.py` | Domínio | Entidade com id e texto; recusa texto vazio |
+| `domain/entities/parecer_de_triagem.py` | Domínio | Entidade com índice, sugestão da IA e status (`pendente`, `homologado`, `rejeitado`); `homologar()` é a única saída de `pendente` e registra a trilha de auditoria |
 | `application/ports/extrator_de_requisitos.py` | Port | Contrato: texto da vaga → requisitos estruturados |
 | `application/ports/leitor_de_curriculo.py` | Port | Contrato: caminho do arquivo → texto do currículo |
 | `application/ports/parecer_repository.py` | Port | Contrato de persistência de pareceres (`salvar`, `listar_todos`) |
 | `application/use_cases/extrair_requisitos_da_vaga.py` | Caso de uso | Delega a extração de requisitos ao Port |
 | `application/use_cases/analisar_compatibilidade.py` | Caso de uso | Lê o currículo e extrai os requisitos da vaga numa só chamada |
+| `application/use_cases/homologar_parecer.py` | Caso de uso | Aplica a decisão do recrutador ao parecer e o persiste no repositório |
 | `infrastructure/llm/extrator_llm.py` | Adapter | Chama o Gemini pedindo JSON puro e temperatura 0 |
 | `infrastructure/llm/rag_simplificado.py` | Infraestrutura | Ranqueia pareceres históricos por similaridade de cosseno e monta o prompt com contexto |
 | `infrastructure/ocr/leitor_pdf.py` | Adapter | Lê o texto direto do PDF com pypdf |
 | `infrastructure/ocr/leitor_ocr.py` | Adapter | Converte as páginas em imagem (Poppler) e reconhece o texto em português (Tesseract) |
 | `infrastructure/ocr/leitor_com_fallback.py` | Adapter | Tenta o texto direto; se vier com menos de 20 caracteres, usa o OCR |
 | `infrastructure/repositories/parecer_repository_em_memoria.py` | Adapter | Guarda os pareceres numa lista em memória |
+| `infrastructure/utils/funcao_cosseno.py` | Infraestrutura | Função `cosseno` de similaridade entre vetores de embedding (usa numpy) |
 | `interface/cli.py` | Interface | Lê a vaga da entrada padrão, monta as dependências e imprime os requisitos |
 
 ## Testes
@@ -207,8 +214,10 @@ O projeto é desenvolvido com TDD: cada teste é escrito antes do código (Red) 
 | `tests/test_analisar_compatibilidade.py` | A orquestração de leitura e extração (com stubs) |
 | `tests/test_parecer_repository_em_memoria.py` | Salvar e listar pareceres |
 | `tests/test_rag_simplificado.py` | O ranking por similaridade e a montagem do prompt com contexto |
+| `tests/test_parecer_de_triagem.py` | A entidade recusa homologar duas vezes e recusa decisão inválida |
+| `tests/test_homologar_parecer.py` | O caso de uso aplica a decisão e persiste o parecer (com stub do repositório) |
 
-O que depende de API ou de arquivo real é verificado manualmente com os scripts de `sandbox/`: o Adapter do Gemini, a leitura de PDFs reais, os embeddings reais e o comparativo do RAG. O sandbox de LangGraph (dia 30) também não tem testes automatizados: ele é exploratório e existe para comparar duas formas de modelar a homologação humana.
+O que depende de API ou de arquivo real é verificado manualmente com os scripts de `sandbox/`: o Adapter do Gemini, a leitura de PDFs reais (OCR e fallback), os embeddings reais e o comparativo do RAG. O sandbox de LangGraph (dia 30) também não tem testes automatizados: ele é exploratório e existe para comparar duas formas de modelar a homologação humana.
 
 ## Human-in-the-Loop com LangGraph (sandbox)
 
@@ -237,7 +246,4 @@ O `InMemorySaver` guarda o estado só enquanto o processo está rodando: se o pr
 
 | Dia | Entrega |
 | --- | --- |
-| 30/09 | Implementação do LangGraph e construção de um sadbox isolado `langgraph_hitl.py` |
-| 01/10 | Entidade `ParecerDeTriagem` com `homologar()`, caso de uso `HomologarParecer` e trilha de auditoria |
 | 02/10 | Leitor multimodal (visão) e comparativo entre texto direto, OCR e multimodal |
-| 05/10 | ADRs das decisões centrais, mapa para o projeto real do CDIA e demo ponta a ponta |
