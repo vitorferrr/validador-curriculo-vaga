@@ -12,8 +12,9 @@ Sistema que lê um currículo em PDF e a descrição de uma vaga, mede o quanto 
 | 25/09 | Entidades, invariantes e similaridade de cosseno com embeddings | Concluído |
 | 28/09 | Leitura de currículo (PDF com texto e OCR) com fallback automático | Concluído |
 | 29/09 | Repositório de pareceres e RAG simplificado | Concluído |
-| 30/09 | Sandbox de Human-in-the-Loop com LangGraph | Em andamento |
-| 01/10 a 05/10 | Homologação, leitor multimodal e consolidação | Planejado |
+| 30/09 | Sandbox de Human-in-the-Loop com LangGraph | Concluído |
+| 01/10 | HITL no Núcleo da Aplicação | Em andamento |
+| 02/10 a 05/10 | Homologação, leitor multimodal e consolidação | Planejado |
 
 ## Como funciona
 
@@ -209,6 +210,28 @@ O projeto é desenvolvido com TDD: cada teste é escrito antes do código (Red) 
 
 O que depende de API ou de arquivo real é verificado manualmente com os scripts de `sandbox/`: o Adapter do Gemini, a leitura de PDFs reais, os embeddings reais e o comparativo do RAG. O sandbox de LangGraph (dia 30) também não tem testes automatizados: ele é exploratório e existe para comparar duas formas de modelar a homologação humana.
 
+## Human-in-the-Loop com LangGraph (sandbox)
+
+O `sandbox/langgraph_hitl.py` testa uma forma de pausar o fluxo até que um recrutador decida. No LangGraph, o fluxo é um grafo: **nós** são funções, **arestas** ligam um nó ao próximo e um **estado** compartilhado guarda os dados entre eles (`caso`, `parecer_sugerido`, `decisao_humana`).
+
+```mermaid
+flowchart LR
+    INICIO([START]) --> GERAR[gerar_parecer]
+    GERAR --> AGUARDAR[aguardar_homologacao]
+    AGUARDAR -->|homologado| APROVA[processar_aprovacao]
+    AGUARDAR -->|rejeitado| REJEITA[processar_rejeicao]
+    APROVA --> FIM([END])
+    REJEITA --> FIM
+```
+
+Como a pausa funciona:
+
+1. A primeira chamada `app.invoke(...)` roda `gerar_parecer` e entra em `aguardar_homologacao`. O parecer é fixo (mock); num sistema real, a chamada ao LLM entraria nesse nó.
+2. Dentro de `aguardar_homologacao`, `interrupt(...)` para a execução e devolve o parecer sugerido para fora do grafo.
+3. O checkpointer (`InMemorySaver`) guarda o estado do grafo, identificado pelo `thread_id` (`"caso-001"`).
+4. A segunda chamada, `app.invoke(Command(resume=decisao), config=config)`, retoma do ponto onde parou. A decisão do recrutador vira o valor de retorno do `interrupt()`.
+
+O `InMemorySaver` guarda o estado só enquanto o processo está rodando: se o programa fechar entre a pausa e a decisão, o estado se perde. Num sistema real, o checkpointer precisaria gravar em banco.
 
 ## Próximos passos
 
