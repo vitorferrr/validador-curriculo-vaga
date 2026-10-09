@@ -1,0 +1,17 @@
+#lista os containers que compõem o sistema
+#o nome a pessoa que escolhe, por exemplo, o qdrant é um nome de adoção, sendo assim, os outros containers enxergam esse nome como se fosse um endereç de rede
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    #env_file vai carregar as variáveis de ambiente do arquivo .env para dentro do container
+    env_file:
+      - .env
+    depends_on:
+      - qdrant
+
+qdrant:
+    image: qdrant/qdrant:v1.2.0
+    ports:
+      - "6333:6333" 
