@@ -7,14 +7,14 @@ class AnalisarCompatibilidade:
         self._extrator = extrator;
 
     def executar(self, caminho_curriculo: str, texto_vaga: str) -> dict:
-        """Çê o curriculo e extrai os requisitos da vaga
-        
+        """Reads the resume and extracts the job requirements.
+
         Args:
-            caminho_curriculo: Caminho do arquivo do curriculo
-            texto_vaga: Texto da descrição da vaga
-            
+            caminho_curriculo: Path to the resume file.
+            texto_vaga: Text of the job description.
+
         Returns:
-            Dicionário com o texto do curriculo e os rquisitos da vaga extraídos."""
+            Dictionary with the resume text and the extracted job requirements."""
 
         texto_curriculo = self._leitor.ler(caminho_curriculo)
         requisitos = self._extrator.extrair(texto_vaga)

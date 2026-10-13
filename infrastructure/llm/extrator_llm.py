@@ -3,7 +3,7 @@ from google import genai
 from application.ports.extrator_de_requisitos import ExtratorDeRequisitos
 
 class ExtratorDeRequisitosLLM(ExtratorDeRequisitos):
-    """É o adapter que vai extrair requisitos via LLM (no meu caso eu to usando o Gemini)."""
+    """Adapter that extracts requirements via an LLM (currently using Gemini)."""
 
     def __init__(self, client):
         self._client = client

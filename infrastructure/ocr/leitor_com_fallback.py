@@ -1,11 +1,11 @@
 from application.ports.leitor_de_curriculo import LeitorDeCurriculo
 
 class LeitorDeCurriculoFallback(LeitorDeCurriculo):
-    """Tenta texto direto primeiro; se vier vazio, cai para OCR.
+    """Tries direct text extraction first; if the result is empty, falls back to OCR.
 
     Attributes:
-        leitor_pdf: Leitor de texto direto;
-        leitor_ocr: Leitor via OCR, usado só quando o texto direto falha."""
+        leitor_pdf: Direct text reader.
+        leitor_ocr: OCR-based reader, used only when direct text extraction fails."""
     
     def __init__(self, leitor_pdf: LeitorDeCurriculo, leitor_ocr: LeitorDeCurriculo):
         self._leitor_pdf = leitor_pdf

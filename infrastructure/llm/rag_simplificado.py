@@ -1,15 +1,15 @@
 from infrastructure.utils.funcao_cosseno import cosseno
 
 def recuperar_pareceres_similares(embedding_novo: list[float], pareceres_com_embedding: list[dict], top_k: int = 3) -> list[dict]:
-    """Ordena os parecer es históricos pela similaridade com o caso atual.
+    """Ranks the historical opinions (pareceres) by similarity to the current case.
 
     Args:
-        embedding_novo: Embedding do caso atual.
-        pareceres_com_embedding: Lista de dicts com pelo menos as chaves "texto" e "embedding".
-        top_k: Quantos pareceres mais similares retornar.
+        embedding_novo: Embedding of the current case.
+        pareceres_com_embedding: List of dicts with at least the keys "texto" and "embedding".
+        top_k: How many of the most similar opinions to return.
 
     Returns:
-        Os top_k pareceres mais similares, do mais pro menos parecido."""
+        The top_k most similar opinions, from most to least similar."""
 
     if not any(embedding_novo):
         raise ValueError(
@@ -26,14 +26,14 @@ def recuperar_pareceres_similares(embedding_novo: list[float], pareceres_com_emb
 
 
 def montar_prompt_com_contexto(caso_atual: str, pareceres_similares: list[dict]) -> str:
-    """Monta um prompt incluindo pareceres históricos como contexto (RAG).
+    """Builds a prompt that includes historical opinions (pareceres) as context (RAG).
 
     Args:
-        caso_atual: Descrição do caso que precisa de justificativa.
-        pareceres_similares: Pareceres históricos relevantes, mais recentes primeiro.
+        caso_atual: Description of the case that needs a justification.
+        pareceres_similares: Relevant historical opinions, most recent first.
 
     Returns:
-        Prompt pronto para enviar ao LLM, com o contexto embutido."""
+        Prompt ready to be sent to the LLM, with the context embedded."""
     
     contexto = "\n\n".join(p["texto"] for p in pareceres_similares)
     return f"""Use os pareceres anteriores abaixo como referência de estilo e critério.

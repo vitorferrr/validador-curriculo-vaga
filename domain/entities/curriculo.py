@@ -1,9 +1,9 @@
 class Curriculo:
-    """Entidade referente ao currículo do candidato que vai se inscreveu nada vaga
-    
-    Atributtes:
-        id: identificador do currículo;
-        texto: Conteúdo de texto que foi extraído do currículo."""
+    """Entity representing the resume of a candidate who applied for a job.
+
+    Attributes:
+        id: Resume identifier.
+        texto: Text content extracted from the resume."""
 
     def __init__(self, id: str, texto: str):
         if not texto.strip():
